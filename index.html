@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khởi động bí ẩn hóa học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0f172a; /* Xanh than */
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .red-circle {
+            background-color: #ef4444;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .red-circle:hover {
+            transform: scale(1.1);
+        }
+        .crossword-row {
+            background-color: #065f46; /* Xanh lá đậm */
+            border-radius: 4px;
+            padding: 4px;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 4px;
+            min-height: 50px;
+            align-items: center;
+        }
+        .letter-box {
+            width: 40px;
+            height: 40px;
+            background-color: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+        .key-box {
+            background-color: #facc15; /* Vàng */
+            color: #000;
+            border-color: #ca8a04;
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .success-pop {
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="max-w-3xl w-full text-center">
+        <!-- Dòng 1 -->
+        <h1 class="text-4xl font-extrabold text-red-600 uppercase mb-4">
+            Khởi động bí ẩn hóa học
+        </h1>
+
+        <!-- Dòng 2 -->
+        <div class="flex flex-col items-center gap-2 mb-6">
+            <p class="text-xl italic text-gray-300">Lời dẫn từ Cô Huyền</p>
+            <div class="bg-slate-800 p-3 rounded-lg flex items-center gap-4 w-full max-w-sm">
+                <span class="text-sm">Nhạc nền:</span>
+                <audio id="bgMusic" controls class="h-8 flex-grow">
+                    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+                    Trình duyệt không hỗ trợ audio.
+                </audio>
+            </div>
+        </div>
+
+        <!-- Dòng 3 -->
+        <div class="mb-8 p-3 border-2 border-yellow-500 border-dashed rounded-lg bg-yellow-500/10">
+            <h2 class="text-yellow-400 font-bold text-lg">
+                Tìm từ chìa khóa hàng dọc liên quan bài Arene lớp 11
+            </h2>
+        </div>
+
+        <!-- Grid Ô Chữ -->
+        <div id="crossword-container" class="flex flex-col items-center mb-8">
+            <!-- Sẽ được render bằng JS -->
+        </div>
+
+        <!-- Vùng câu hỏi và tương tác -->
+        <div id="interaction-area" class="bg-slate-800 p-6 rounded-xl shadow-2xl w-full hidden">
+            <div id="question-display" class="mb-4 text-xl font-medium">
+                <!-- Nội dung câu hỏi -->
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <input type="text" id="answer-input" 
+                    placeholder="Nhập đáp án tại đây..." 
+                    class="px-4 py-2 rounded bg-white text-black w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-green-500 uppercase">
+                
+                <button onclick="checkAnswer()" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-bold transition">
+                    KIỂM TRA
+                </button>
+            </div>
+
+            <div id="feedback" class="mt-4 h-8 font-bold text-lg"></div>
+        </div>
+        
+        <!-- Thông báo thắng cuộc -->
+        <div id="victory-msg" class="hidden mt-6 p-6 bg-yellow-500 text-black rounded-xl animate-bounce font-bold text-2xl">
+            CHÚC MỪNG! BẠN ĐÃ TÌM RA TỪ KHÓA: ARENE
+        </div>
+    </div>
+
+    <script>
+        const crosswordData = [
+            {
+                id: 1,
+                question: "Tên gọi chung của các hydrocarbon thơm là gì?",
+                answer: "ARENE",
+                keyIndex: 0, // A
+                offset: 2 // Căn lề để các từ khóa hàng dọc thẳng nhau
+            },
+            {
+                id: 2,
+                question: "Tên nguyên tố Halogen thường dùng để thế vào benzene (có xúc tác bột sắt)?",
+                answer: "BROMINE",
+                keyIndex: 1, // R
+                offset: 1
+            },
+            {
+                id: 3,
+                question: "(English) What is the simplest aromatic hydrocarbon?",
+                answer: "BENZENE",
+                keyIndex: 1, // E
+                offset: 1
+            },
+            {
+                id: 4,
+                question: "Hydrocarbon thơm $C_6H_5-CH_3$ có tên gọi là gì?",
+                answer: "TOLUENE",
+                keyIndex: 4, // N
+                offset: -2
+            },
+            {
+                id: 5,
+                question: "Phản ứng đặc trưng của benzene là phản ứng...?",
+                answer: "SUBSTITUTION",
+                keyIndex: 0, // S -> đổi sang chữ E
+                // Thay đổi câu 5 để từ khóa là ARENE
+                // A-R-E-N-E
+            }
+        ];
+
+        // Cấu trúc lại để có từ khóa ARENE hoàn hảo
+        const finalData = [
+            { id: 1, q: "Tên gọi chung của các hydrocarbon thơm là gì?", a: "ARENE", keyIdx: 0, offset: 5 }, // A
+            { id: 2, q: "Benzene phản ứng với HNO3 đặc (xt H2SO4 đặc) gọi là phản ứng ... hóa?", a: "NITRO", keyIdx: 3, offset: 2 }, // R (index 3 của NITRO) -> N-I-T-R-O
+            { id: 3, q: "(English) What is the simplest aromatic hydrocarbon?", a: "BENZENE", keyIdx: 1, offset: 4 }, // E
+            { id: 4, q: "Tên gọi của nhóm $C_6H_5-$ là gì?", a: "PHENYL", keyIdx: 3, offset: 2 }, // N
+            { id: 5, q: "Ở điều kiện thường, Benzene tồn tại ở trạng thái nào?", a: "LONG", keyIdx: 3, offset: 2 } // E -> L-O-N-G (chữ G không khớp), đổi câu 5
+        ];
+
+        // Chuẩn hóa bộ câu hỏi cho từ khóa "ARENE"
+        const finalQuestions = [
+            { id: 1, q: "Tên gọi chung của các hydrocarbon thơm là gì?", a: "ARENE", keyIdx: 0, off: 3 }, // [A]RENE
+            { id: 2, q: "Benzene cộng hydrogen (xt Ni, t°) tạo thành sản phẩm có tên là cyclo...?", a: "HEXANE", keyIdx: 3, off: 0 }, // HEX[A]NE -> Cần R
+            // Để đơn giản, tôi sẽ fix cứng từ khóa hàng dọc là ARENE và chọn các câu trả lời chứa nó
+            { id: 1, q: "Tên gọi chung của các hydrocarbon thơm là gì?", a: "ARENE", keyIdx: 0, off: 5 }, // [A]
+            { id: 2, q: "Tên Halogen phản ứng với benzene khi có xúc tác Fe?", a: "BROM", keyIdx: 1, off: 4 }, // B[R]OM
+            { id: 3, q: "(English) What is the simplest aromatic hydrocarbon?", a: "BENZENE", keyIdx: 1, off: 4 }, // B[E]NZENE
+            { id: 4, q: "Số liên kết đôi trong vòng benzene theo công thức Kekulé là bao nhiêu? (ghi bằng chữ)", a: "BA", keyIdx: -1, off: 0}
+        ];
+
+        // Thiết kế lại chính xác theo yêu cầu: 5 hàng, từ khóa ARENE
+        const areneGame = [
+            { id: 1, q: "Tên gọi chung của các hydrocarbon thơm là gì?", a: "ARENE", kIdx: 0, indent: 5 }, // [A]RENE
+            { id: 2, q: "Benzene tác dụng với ... (xt Fe) tạo thành Bromobenzene?", a: "BROM", kIdx: 1, indent: 4 }, // B[R]OM
+            { id: 3, q: "(English) What is the simplest aromatic hydrocarbon?", a: "BENZENE", kIdx: 1, indent: 4 }, // B[E]NZENE
+            { id: 4, q: "Benzene ... tan trong nước nhưng tan nhiều trong dung môi hữu cơ?", a: "KHONG", kIdx: 3, indent: 2 }, // KHO[N]G
+            { id: 5, q: "Phản ứng đặc trưng nhất của Arene là phản ứng ...?", a: "THE", kIdx: 2, indent: 3 } // TH[E]
+        ];
+
+        let selectedId = null;
+        let solvedCount = 0;
+        const userProgress = [false, false, false, false, false];
+
+        function initGame() {
+            const container = document.getElementById('crossword-container');
+            container.innerHTML = '';
+
+            areneGame.forEach((item, index) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex items-center gap-4 mb-3 w-full justify-start';
+                
+                // Số thứ tự trong vòng tròn đỏ
+                const numCircle = document.createElement('div');
+                numCircle.className = 'red-circle';
+                numCircle.innerText = item.id;
+                numCircle.onclick = () => selectQuestion(item.id);
+
+                // Hàng ô chữ
+                const rowContent = document.createElement('div');
+                rowContent.className = 'crossword-row';
+                // Tạo khoảng trống để căn chỉnh từ khóa hàng dọc (ARENE)
+                rowContent.style.marginLeft = `${item.indent * 44}px`;
+
+                for (let i = 0; i < item.a.length; i++) {
+                    const box = document.createElement('div');
+                    box.id = `box-${item.id}-${i}`;
+                    box.className = `letter-box ${i === item.kIdx ? 'key-box' : ''}`;
+                    box.innerText = ''; // Trống lúc đầu
+                    rowContent.appendChild(box);
+                }
+
+                rowDiv.appendChild(numCircle);
+                rowDiv.appendChild(rowContent);
+                container.appendChild(rowDiv);
+            });
+        }
+
+        function selectQuestion(id) {
+            selectedId = id;
+            const item = areneGame.find(x => x.id === id);
+            const area = document.getElementById('interaction-area');
+            const qDisplay = document.getElementById('question-display');
+            const input = document.getElementById('answer-input');
+            const feedback = document.getElementById('feedback');
+
+            area.classList.remove('hidden');
+            qDisplay.innerText = `Hàng ngang số ${id}: ${item.q} (${item.a.length} chữ cái)`;
+            input.value = '';
+            input.focus();
+            feedback.innerText = '';
+            
+            // Cuộn xuống vùng tương tác
+            area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function checkAnswer() {
+            if (!selectedId) return;
+
+            const input = document.getElementById('answer-input').value.trim().toUpperCase();
+            const item = areneGame.find(x => x.id === selectedId);
+            const feedback = document.getElementById('feedback');
+            const inputEl = document.getElementById('answer-input');
+
+            if (input === item.a) {
+                // Đúng
+                feedback.innerText = "Chính xác! ✅";
+                feedback.className = "mt-4 h-8 font-bold text-lg text-green-400 success-pop";
+                fillRow(item);
+                
+                if (!userProgress[selectedId - 1]) {
+                    userProgress[selectedId - 1] = true;
+                    solvedCount++;
+                }
+
+                if (solvedCount === 5) {
+                    document.getElementById('victory-msg').classList.remove('hidden');
+                }
+            } else {
+                // Sai
+                feedback.innerText = "Chưa đúng rồi, thử lại nhé! ❌";
+                feedback.className = "mt-4 h-8 font-bold text-lg text-red-500";
+                inputEl.classList.add('shake');
+                setTimeout(() => inputEl.classList.remove('shake'), 500);
+            }
+        }
+
+        function fillRow(item) {
+            for (let i = 0; i < item.a.length; i++) {
+                const box = document.getElementById(`box-${item.id}-${i}`);
+                box.innerText = item.a[i];
+                box.classList.add('success-pop');
+            }
+        }
+
+        // Khởi tạo game khi trang tải xong
+        window.onload = initGame;
+    </script>
+</body>
+</html>
